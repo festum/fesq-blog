@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrowM" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#9c9cab" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="800" fill="#0a0a0d"/>
+
+  <text x="700" y="62" text-anchor="middle" font-family="Georgia, serif" font-size="40" fill="#f0ebe1">Where the $510 went</text>
+  <text x="700" y="100" text-anchor="middle" font-size="18" fill="#9c9cab">the first draft read an $11 window; the machine held 10,371 billed requests</text>
+
+  <!-- inset: the first draft -->
+  <rect x="70" y="150" width="330" height="150" rx="10" fill="#13131c" stroke="#24242f" stroke-width="2"/>
+  <text x="90" y="184" font-size="16" fill="#cfae70">first draft</text>
+  <text x="90" y="214" font-size="15" fill="#9c9cab">15 sessions, 27 reviewer calls</text>
+  <text x="90" y="248" font-size="20" fill="#f0ebe1">$8.92 reviewers</text>
+  <text x="90" y="276" font-size="15" fill="#9c9cab">read as 91% of the bill</text>
+
+  <line x1="406" y1="226" x2="492" y2="226" stroke="#9c9cab" stroke-width="1.8" marker-end="url(#arrowM)"/>
+  <text x="450" y="212" text-anchor="middle" font-size="14" fill="#9c9cab">46x window</text>
+
+  <!-- main ledger: one scale, $510.46 over 680 px -->
+  <text x="500" y="150" font-size="16" fill="#cfae70">all requests, September onward</text>
+
+  <rect x="500" y="190" width="560" height="58" fill="#cfae70"/>
+  <rect x="1060" y="190" width="48.2" height="58" fill="#f0ebe1"/>
+  <rect x="1108.2" y="190" width="71.8" height="58" fill="#3d3a30" stroke="#6f6752" stroke-width="1.5"/>
+
+  <text x="780" y="227" text-anchor="middle" font-size="19" fill="#0a0a0d">$420.39 &#183; 82%</text>
+
+  <polyline points="1084,188 1084,176 1186,176" fill="none" stroke="#f0ebe1" stroke-width="1.3"/>
+  <text x="1192" y="181" font-size="14" fill="#f0ebe1">reviewers $36.18 &#183; 7%</text>
+
+  <line x1="1180" y1="232" x2="1186" y2="240" stroke="#9c9cab" stroke-width="1.3"/>
+  <text x="1192" y="240" font-size="14" fill="#9c9cab">the rest $53.89 &#183; 11%</text>
+
+  <!-- token-type split inside the September model -->
+  <text x="500" y="286" font-size="15" fill="#9c9cab">inside that model, by token type</text>
+  <rect x="500" y="300" width="301.1" height="46" fill="#b99a63"/>
+  <rect x="801.1" y="300" width="222.5" height="46" fill="#e06c60"/>
+  <rect x="1023.6" y="300" width="36.4" height="46" fill="#9c9cab"/>
+  <text x="650.5" y="329" text-anchor="middle" font-size="15" fill="#0a0a0d">cache reads $226.01</text>
+  <text x="912.3" y="329" text-anchor="middle" font-size="15" fill="#0a0a0d">cache writes $167.06</text>
+  <line x1="1041" y1="348" x2="1041" y2="366" stroke="#9c9cab" stroke-width="1.2"/>
+  <text x="1051" y="372" font-size="14" fill="#9c9cab">output $27.30</text>
+
+  <text x="700" y="424" text-anchor="middle" font-size="16" fill="#9c9cab">3,291 cache-write events: 39 of 282 sessions paid one, and three of those paid $114 of it</text>
+
+  <!-- context size ribbon -->
+  <text x="70" y="500" font-size="16" fill="#cfae70">context per request, 40,661 records</text>
+  <rect x="610.5" y="536" width="699.5" height="48" fill="#e06c60" opacity="0.10"/>
+  <line x1="90" y1="560" x2="1310" y2="560" stroke="#3d3a30" stroke-width="1.6"/>
+  <line x1="90" y1="554" x2="90" y2="566" stroke="#3d3a30" stroke-width="1.4"/>
+  <line x1="496.7" y1="554" x2="496.7" y2="566" stroke="#3d3a30" stroke-width="1.4"/>
+  <line x1="903.3" y1="554" x2="903.3" y2="566" stroke="#3d3a30" stroke-width="1.4"/>
+  <line x1="1310" y1="554" x2="1310" y2="566" stroke="#3d3a30" stroke-width="1.4"/>
+  <text x="90" y="628" text-anchor="middle" font-size="14" fill="#9c9cab">0</text>
+  <text x="496.7" y="628" text-anchor="middle" font-size="14" fill="#9c9cab">200K</text>
+  <text x="903.3" y="628" text-anchor="middle" font-size="14" fill="#9c9cab">400K</text>
+  <text x="1310" y="628" text-anchor="middle" font-size="14" fill="#9c9cab">600K</text>
+
+  <line x1="610.5" y1="512" x2="610.5" y2="592" stroke="#e06c60" stroke-width="2" stroke-dasharray="7 6"/>
+  <text x="624" y="506" font-size="15" fill="#e06c60">256K threshold &#183; 14.9% of requests bill above it</text>
+
+  <circle cx="275" cy="560" r="6" fill="#cfae70"/>
+  <circle cx="789.5" cy="560" r="6" fill="#cfae70"/>
+  <circle cx="1112.8" cy="560" r="6" fill="#cfae70"/>
+  <text x="275" y="600" text-anchor="middle" font-size="15" fill="#e8d5ac">p50 91K</text>
+  <text x="789.5" y="600" text-anchor="middle" font-size="15" fill="#e8d5ac">p90 344K</text>
+  <text x="1112.8" y="600" text-anchor="middle" font-size="15" fill="#e8d5ac">p95 503K</text>
+
+  <text x="700" y="720" text-anchor="middle" font-size="16" fill="#9c9cab">median session: 59 assistant rounds; the p90 runs 580, re-sending its whole context every round</text>
+</svg>
