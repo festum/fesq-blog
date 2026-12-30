@@ -6,15 +6,13 @@ tags: [a2a, coding-agents, omp, rust, tailscale, termux]
 draft: false
 ---
 
-Muse can now make a call and talk in real time. Tailscale puts the machines on my tailnet one hop away. The machine I want it to call runs OMP. On paper the path is short. The path I actually had took a detour through Hermes.
+Muse can make a call and talk in real time now. What I wanted next was for it to call the machine running omp. The two boxes were already one hop apart on Tailscale. The path I had went through Hermes instead.
 
 Every OMP task went through Hermes first. Hermes held the session, forwarded the message, and sent the reply back. It worked for a long time. Then OMP started handling the work on its own, and a relay that only relays became one layer I no longer needed. Hermes's session handling was never quick either.
 
 What OMP lacks is an A2A endpoint. any-a2a is a single Rust binary that puts one in front of a local CLI agent or an HTTP service. Point it at omp, Claude Code, Codex, an n8n webhook, or another supported adapter, and any A2A client on the network can send tasks to that agent. The server spawns the agent, forwards the message, waits for the reply, and returns a normal A2A task. The agent itself is unchanged.
 
 ## Get the binary onto your PATH
-
-What you download is a bare binary from the release page, so pick the asset for your platform and put it somewhere your shell can find it.
 
 ```sh
 curl -fL -o any-a2a \
@@ -37,7 +35,7 @@ any-a2a omp --cwd ~/project --port 9000 --approval-mode yolo
 
 `--cwd` is the directory omp works in; `--port` is the listen port; `--approval-mode` controls whether omp can edit files without asking. The default name joins the product and the folder name, so this one shows up as `omp (project)`.
 
-Before calling it, look at the agent card at `/.well-known/agent-card.json`:
+The agent card at `/.well-known/agent-card.json` is what a client reads before it sends anything:
 
 ```sh
 curl -s http://127.0.0.1:9000/.well-known/agent-card.json \
@@ -90,7 +88,7 @@ A missing or wrong token returns HTTP 401 with `{"jsonrpc":"2.0","id":"1","error
 
 ## Move the flags into a config file
 
-Typing those flags every time gets old. `any-a2a serve --config any-a2a.toml` reads the same settings from TOML:
+When typing the flags gets old, the same settings live in TOML:
 
 ```toml
 [server]
@@ -188,7 +186,7 @@ On a headless host I leave `always-ask` off. Nobody is there to confirm the prom
 
 `args` passes extra CLI flags to omp. Leave out `--no-tools` unless you mean it: it keeps only the built-in tools named in `--tools`, so with no list the agent loses bash, read, and glob and reports them as missing. It cannot fix that from inside the session.
 
-Image input adds a requirement of its own. Setting `image_input = true` requires `--no-extensions` in the adapter args. With images enabled, omp also rejects `-e`, `--extension`, `--trusted-extension`, `--hook`, and `--plugin-dir`; validation fails on those combinations.
+Image input has requirements of its own: `image_input = true` needs `--no-extensions` in `args`, and omp rejects `-e`, `--extension`, `--trusted-extension`, `--hook`, and `--plugin-dir` in that setup.
 
 ## What it doesn't do
 
