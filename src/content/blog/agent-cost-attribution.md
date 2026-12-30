@@ -10,7 +10,7 @@ My own article about agent costs was wrong, and the data that disproved it had b
 
 I spent an afternoon auditing my coding agent's costs and wrote a confident piece about what I found. Then I widened the sample from fifteen sessions to every session on disk. The headline moved from 91% to 7%. The line item I had been chasing came out third, and a cost I had never heard of came out larger than all of them combined.
 
-This is the version with the full data. It runs four times longer than the one where I was right, because every paragraph of the first draft had to be re-checked against a wider window.
+This is the version with the full data, re-checked against a wider window.
 
 ## The first draft, and why it looked convincing
 
@@ -24,9 +24,7 @@ model B                 871     $2.307       33,055,744     44,812,827
 
 Twenty-seven calls for $8.92, set against a main conversation that had moved 1.13 billion tokens for free on a flat-rate plan. That looked like the whole problem. I wrote that 91% of my bill came from 1.4% of the requests, and I had a tidy explanation for why nobody notices: dashboards show the biggest number rather than the most expensive one.
 
-The reasoning held together. The sample was those fifteen sessions because they were the ones I had worked in that week. They felt representative.
-
-They weren't.
+The reasoning held together. Those fifteen sessions were the ones I had worked in that week, and they felt representative. They were not; the window was the problem.
 
 So I ran the same grouping across all 148 reviewer transcripts and every session file on the machine, back to September.
 
@@ -229,7 +227,7 @@ eval     268
 grep     124
 ```
 
-A seven percent failure rate on bash is normal for agent work, since probing commands fail constantly and failing is how the agent learns the shape of a repository. But failures are not free. A failed command still returns output, that output becomes context, and the retry that follows becomes more context. Roughly one in fourteen tool calls costs twice: once to fail and once to succeed.
+A failure rate like that on bash is normal for agent work, since probing commands fail constantly and failing is how the agent learns the shape of a repository. But failures are not free. A failed command still returns output, that output becomes context, and the retry that follows becomes more context. Roughly one in fourteen tool calls costs twice: once to fail and once to succeed.
 
 I do not have a good model for what fraction of my 6.3 billion main-conversation tokens came from retried failures. It is not 7%, because a failed bash call is usually cheaper than a successful one. It is not zero either. It belongs on the list of mechanisms, not the list of anomalies.
 
@@ -293,7 +291,7 @@ calls   purpose                 tokens
 
 Two dominate: predicting what I might type at 84.5M, and summarising sessions I had gone idle in at 40.7M. Together, four-fifths of all auxiliary traffic.
 
-Neither was load-bearing. I have never used a predicted completion. The recaps I noticed twice. Both were one config line from off, and neither appears in a per-model cost chart because both ran flat-rate.
+Neither was load-bearing. I have never used a predicted completion. The recaps I noticed twice. Both were one config line away from off, and neither appears in a per-model cost chart because both ran flat-rate.
 
 Across the whole corpus the main conversation moved 6.3 billion tokens. The reviewers, which the first draft identified as the problem, accounted for 0.6% of that. Cache writes, for comparison, were $167.
 

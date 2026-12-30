@@ -6,7 +6,7 @@ tags: [security, agents, engineering]
 draft: false
 ---
 
-A secret that enters an agent's context can leave it again, and encryption does not keep it in. In August 2026 a research team published a trick that should make anyone running agents sit up. Providers hide a model's chain of thought by returning it as an encrypted block; the client stores that block and sends it back on the next request.
+A secret that enters an agent's context can leave it again, and encryption does not keep it in. In August 2026 a research team published a trick worth understanding if you run agents. Providers hide a model's chain of thought by returning it as an encrypted block; the client stores that block and sends it back on the next request.
 
 The blocks turned out to be interchangeable across sessions, across users, and across models inside one provider. Feed a strong model's block to the provider's weaker, less guarded sibling and it transcribes the hidden reasoning in plaintext. The authors scraped 315,320 such blocks from public repositories and recovered 367 PII artifacts and 182 credentials, among them 62 API keys, 33 passwords, and 30 personal emails. Some of that data existed only inside the encrypted reasoning, so the person who shared the log could not have seen it before publishing ([paper](https://arxiv.org/abs/2608.09867)).
 
@@ -32,7 +32,7 @@ So the defense has to live somewhere deterministic, where a wrong answer from th
 
 **Wall four: exits get redacted.** Secret detection runs on our own config, and it is switched on. Conversation state and task files carry a standing rule against storing tokens, passwords, or keys at all, which keeps a leak from laundering itself into persistent memory. The pipeline that publishes this blog redacts credentials before the first search query, not before publication, because a secret that reached a search engine cannot be recalled.
 
-**Wall five: humans keep the expensive gates.** Four boundaries in our shared rules file stop a run and ask for authorization: anything *** or outbound, any change to data models or schemas, any large mutually exclusive architecture fork, and any write to an external service. When a headless run hits one, it halts with a single line saying what it needs instead of guessing. The gate behaves like a German Bürgeramt (the citizen office where you queue for paperwork): no form, no service, no matter how urgent your story is. Guessing is how secrets leak, so the halt is deliberate.
+**Wall five: humans keep the expensive gates.** Four boundaries in our shared rules file stop a run and ask for authorization: anything irreversible or outbound, any change to data models or schemas, any large mutually exclusive architecture fork, and any write to an external service. When a headless run hits one, it halts with a single line saying what it needs instead of guessing. The gate behaves like a German Bürgeramt (the citizen office where you queue for paperwork): no form, no service, no matter how urgent your story is. Guessing is how secrets leak, so the halt is deliberate.
 
 ![Cross-section diagram: five concentric walls around a central context window. Wall one is the gateway holding provider keys, wall two the harness deny floor, wall three environment scrubbing, wall four exit redaction, wall five human gates. An arrow labeled "secret" stops at wall one.](/images/secrets-out-of-context/five-walls.svg)
 

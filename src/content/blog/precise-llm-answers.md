@@ -25,7 +25,7 @@ recall(
 
 The memory layer is [Hindsight](https://github.com/vectorize-io/hindsight), self-hosted and MIT licensed. Recall does not run one search when an agent asks a question. It runs four arms in parallel. Semantic embeds the query and matches it against stored vectors. Keyword is classic full-text search, which saves you the day someone types an exact error code. Graph links the entities in memory, and recall walks a few hops out from anything the query touches; traversal budgets are tiered by query complexity, a hundred nodes at the lowest tier and a thousand at the high one. Temporal is the arm that fires when the question carries a clock. More below.
 
-The four ranked lists fuse with reciprocal rank fusion, and a local cross-encoder reranks the survivors against the raw query. Our CPU does that reranking, not someone else's cloud.
+The four ranked lists fuse with reciprocal rank fusion, and a local cross-encoder reranks the survivors against the raw query. The reranker runs on our CPU, not someone else's cloud.
 
 ![Diagram: recall() fans out into four parallel retrieval arms (semantic, keyword, graph, temporal), then fuses the ranked lists and reranks locally with a cross-encoder. The read path spends 4.8K tokens across 181 calls and no LLM.](/images/precise-llm-answers/recall-fan.svg)
 
@@ -114,7 +114,7 @@ For humans the door is Open WebUI, with a self-hosted SearXNG in front for searc
 
 I keep coming back to that October question. Nobody was clever when it was answered.
 
-Four searches fanned out in parallel, one of them over time. The facts landed in a bank that belongs to one brain, with quotes back to their sources. A round of consolidation folded them into observations, capped at twelve LLM calls and five minutes. A Thursday script swept the noise edges out of the graph. And a gateway that has never met me decided which model was cheap enough for the job.
+Four searches fanned out in parallel, one of them over time. The facts landed in a bank that belongs to one brain, with quotes back to their sources. A round of consolidation folded them into observations. A Thursday script swept the noise edges out of the graph. And a gateway that has never met me decided which model was cheap enough for the job.
 
 If any of this transfers to your stack, five levers did the work:
 - Ask with a time window; 'recently' means whatever the listener hears.
@@ -123,7 +123,7 @@ If any of this transfers to your stack, five levers did the work:
 - Sweep noise edges on a schedule, because precision decays silently.
 - Make reads cheap and writes thorough; accuracy is bought on the write path.
 
-The past is never dead, as Gavin Stevens tells Temple Drake in *Requiem for a Nunn*. A memory system takes the line literally: nothing is deleted until a retention policy says so, nothing is trusted without a quote, and every Thursday evening the past gets its index rebuilt. That is what it takes. The answers are precise because someone put the precision on a calendar.
+The past is never dead, as Gavin Stevens tells Temple Drake in *Requiem for a Nun*. A memory system takes the line literally: nothing is deleted until a retention policy says so, nothing is trusted without a quote, and every Thursday evening the past gets its index rebuilt. That is what it takes. The answers are precise because someone put the precision on a calendar.
 
 ## Sources
 
@@ -140,4 +140,4 @@ The past is never dead, as Gavin Stevens tells Temple Drake in *Requiem for a Nu
 - [Hindsight Cloud pricing](https://vectorize.io/pricing): retain, recall, and storage list prices.
 - [LLM memory systems comparison](https://aiagentmemory.org/articles/llm-memory-comparison/): third-party table across Mem0, Zep, Letta, LangMem, Cognee, and others.
 - [Bifrost](https://github.com/maximhq/bifrost): open-source AI gateway, Apache 2.0.
-- ["The past is never dead"](https://en.wikipedia.org/wiki/Requiem_for_a_Nun): attribution, Gavin Stevens, Act I, Scene III, *Requiem for a Nunn* (1951).
+- ["The past is never dead"](https://en.wikipedia.org/wiki/Requiem_for_a_Nun): attribution, Gavin Stevens, Act I, Scene III, *Requiem for a Nun* (1951).
