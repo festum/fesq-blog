@@ -1,6 +1,6 @@
 ---
 title: How We Made Our LLM Agents Answer Precisely
-description: Four parallel memory searches, timestamps on every fact, banks per agent, and a Thursday-night cleanup ritual. The precision is scheduled, and here is the bill.
+description: Four parallel memory searches, timestamps on every fact, one bank per agent, and a weekly cleanup. The precision is scheduled; here is the bill.
 pubDate: 2026-11-01
 tags: [agents, engineering, memory]
 draft: false
@@ -73,7 +73,7 @@ By the vendor's own profiling, over 80% of consolidation wall-clock time is LLM 
 
 *Every layer up the write path is paid for. The read ladder climbs the cheapest layer first, which is why recall sits at the bottom of the bill.*
 
-## Five banks and a Thursday ritual
+## Five banks and a weekly cleanup
 
 All of it lives in banks, and the split is the most consequential decision in the stack.
 
@@ -88,9 +88,9 @@ A bank is a hard boundary, and recall never crosses one. Think of the paper divi
 
 Our split follows the runtime, not the topic, because a bank should answer for one brain. Within that constraint, scope gets sharper three ways. Units carry tags, and tags decide who may read a given mental model. `observation_scopes` let the same raw facts grow *different* observations for different consumers, so one incident can produce an executive summary for the humans and a detailed timeline for the on-call agent without either polluting the other. When knowledge has to cross agents, the answer is a shared bank with tags, not open doors between neighbors.
 
-Then there is the maintenance nobody advertises. Every Thursday at 18:00 a script runs the cleanup ritual, and it does not wait for anything to break. It deletes the marker and probe documents smoke tests leave behind. It deletes self-loops in the link graph, a hundred of them sitting there right now, accumulated since last Thursday, and reversed duplicate semantic links, two hundred twenty-six pairs, again since last Thursday. Temporal and causal edges stay, because for those the direction *is* the information. Then VACUUM, escalating to the table-rewriting VACUUM FULL only when a table's heap has grown to three times its live data. The link table reindexes concurrently only once the index passes 200MB, and ours is at 65MB, so it has been politely skipping.
+Then there is the maintenance nobody advertises. A weekly script runs the cleanup ritual, and it does not wait for anything to break. It deletes the marker and probe documents smoke tests leave behind. It deletes self-loops in the link graph, a hundred of them sitting there right now, and reversed duplicate semantic links, two hundred twenty-six pairs. Temporal and causal edges stay, because for those the direction *is* the information. Then VACUUM, escalating to the table-rewriting VACUUM FULL only when a table's heap has grown to three times its live data. The link table reindexes concurrently only once the index passes 200MB, and ours is at 65MB, so it has been politely skipping.
 
-Why schedule it. A self-loop returns the seed to itself, and a reversed twin doubles a neighborhood that was never real. Both are noise edges, and graph traversal reads noise edges with total confidence. Precision decays quietly in any store that accumulates links, and the only fix that works is a calendar entry. It is waste separation on a schedule, the way a German apartment block handles it: the pickup day decides when the cardboard leaves your hallway, not how full the bin feels that morning. Below the weekly pass, a fifteen-minute job prunes stale operational rows with a thirty-day retention.
+Why schedule it. A self-loop returns the seed to itself, and a reversed twin doubles a neighborhood that was never real. Both are noise edges, and graph traversal reads noise edges with total confidence. Precision decays quietly in any store that accumulates links, and the only fix that works is a calendar entry. It is waste separation on a schedule: collection day decides when the cardboard leaves the hallway, not how full the bin feels that morning. Below the weekly pass, a fifteen-minute job prunes stale operational rows with a thirty-day retention.
 
 ## What it costs
 
@@ -114,7 +114,7 @@ For humans the door is Open WebUI, with a self-hosted SearXNG in front for searc
 
 I keep coming back to that October question. Nobody was clever when it was answered.
 
-Four searches fanned out in parallel, one of them over time. The facts landed in a bank that belongs to one brain, with quotes back to their sources. A round of consolidation folded them into observations. A Thursday script swept the noise edges out of the graph. And a gateway that has never met me decided which model was cheap enough for the job.
+Four searches fanned out in parallel, one of them over time. The facts landed in a bank that belongs to one brain, with quotes back to their sources. A round of consolidation folded them into observations. A weekly script swept the noise edges out of the graph. And a gateway that has never met me decided which model was cheap enough for the job.
 
 If any of this transfers to your stack, five levers did the work:
 - Ask with a time window; 'recently' means whatever the listener hears.
@@ -123,7 +123,7 @@ If any of this transfers to your stack, five levers did the work:
 - Sweep noise edges on a schedule, because precision decays silently.
 - Make reads cheap and writes thorough; accuracy is bought on the write path.
 
-The past is never dead, as Gavin Stevens tells Temple Drake in *Requiem for a Nun*. A memory system takes the line literally: nothing is deleted until a retention policy says so, nothing is trusted without a quote, and every Thursday evening the past gets its index rebuilt. That is what it takes. The answers are precise because someone put the precision on a calendar.
+The past is never dead, as Gavin Stevens tells Temple Drake in *Requiem for a Nun*. A memory system takes the line literally: nothing is deleted until a retention policy says so, nothing is trusted without a quote, and every week the past gets its index rebuilt. That is what it takes. The answers are precise because someone put the precision on a calendar.
 
 ## Sources
 
