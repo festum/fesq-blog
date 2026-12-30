@@ -26,7 +26,7 @@ any-a2a --version
 
 ## Start it in front of omp
 
-One command starts the A2A server and an omp session behind it. Set a token, pick the working directory, and decide whether omp may edit files without asking.
+The server and the omp session behind it start from one command.
 
 ```sh
 export A2A_AUTH_TOKEN="$(openssl rand -hex 24)"
