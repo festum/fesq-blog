@@ -6,11 +6,11 @@ tags: [agents, engineering, cost]
 draft: false
 ---
 
-I spent an afternoon auditing my coding agent's costs, wrote a confident article about what I found, then widened the sample from fifteen sessions to every session on disk. The headline number moved from 91% to 7%, and the thing I had been optimizing turned out to be the third-largest line item.
+My own article about agent costs was wrong, and the data that disproved it had been sitting on disk the whole time.
 
-Then I kept going, and found a cost I had never heard of that was larger than all of them combined.
+I spent an afternoon auditing my coding agent's costs and wrote a confident piece about what I found. Then I widened the sample from fifteen sessions to every session on disk. The headline moved from 91% to 7%. The line item I had been chasing came out third, and a cost I had never heard of came out larger than all of them combined.
 
-This is the version with the full data. It is four times longer than the version where I was right, because every paragraph in the first draft had to be re-checked against a wider window.
+This is the version with the full data. It runs four times longer than the one where I was right, because every paragraph of the first draft had to be re-checked against a wider window.
 
 ## The first draft, and why it looked convincing
 
@@ -22,9 +22,11 @@ model A                  27     $8.922        1,752,040      3,886,720
 model B                 871     $2.307       33,055,744     44,812,827
 ```
 
-Twenty-seven calls, $8.92. Set against a main conversation that had moved 1.13 billion tokens for free on a flat-rate plan, that looked like the whole problem. I wrote that 91% of my bill came from 1.4% of the requests, with a tidy explanation for why nobody notices: dashboards show the biggest number rather than the most expensive one.
+Twenty-seven calls for $8.92, set against a main conversation that had moved 1.13 billion tokens for free on a flat-rate plan. That looked like the whole problem. I wrote that 91% of my bill came from 1.4% of the requests, and I had a tidy explanation for why nobody notices: dashboards show the biggest number rather than the most expensive one.
 
-The reasoning was internally consistent. The sample was fifteen sessions because those were the ones I had worked in that week. They felt representative. They were not.
+The reasoning held together. The sample was those fifteen sessions because they were the ones I had worked in that week. They felt representative.
+
+They weren't.
 
 So I ran the same grouping across all 148 reviewer transcripts and every session file on the machine, back to September.
 
@@ -43,11 +45,11 @@ model D                  12     $0.03          285,951           67,020
 model E                   9     $0.02           81,369           27,648
 ```
 
-The ordering held. Model A is still the expensive reviewer, still most of the reviewer spend: 111 calls, $27.34 of $36.18.
+The ordering held. Model A is still the expensive reviewer and still most of the reviewer spend, 111 calls and $27.34 of $36.18.
 
-The denominator changed completely. Across the same period, total spend was $510.46 over 10,371 billed requests, with reviewers at $36.18, which is seven percent.
+The denominator moved completely. Over the same period total spend was $510.46 across 10,371 billed requests, with reviewers at $36.18. Seven percent.
 
-And the last month, where the interesting traffic actually lives:
+And the last month, where the interesting traffic lives:
 
 ```
 since 2026-11-01: $81.89 over 6,244 requests
@@ -57,7 +59,7 @@ since 2026-11-01: $81.89 over 6,244 requests
   reviewer A          4 reqs    $1.22    1%
 ```
 
-Reviewer A, the entire problem in the first draft, is 1.2 dollars of the last month's 82. Its spectacular $0.33-per-call average was real. Only four calls happened in that window.
+Reviewer A, the whole problem in the first draft, is 1.2 dollars of the last month's 82. Its spectacular $0.33-per-call average was real. Only four calls happened in that window.
 
 ## The 82% that came from one decision
 
@@ -67,15 +69,15 @@ The all-time chart has an entry that dwarfs everything:
 model F    3,730 reqs   $420.39   82.4%   (September 2026)
 ```
 
-Four hundred and twenty dollars on one model, in one month, in September. It ran 3,730 requests and stopped. Whatever deployment that was, it cost more than every other line item on this machine combined, and it is invisible in every recent window.
+Four hundred and twenty dollars on one model, in one month, in September. It ran 3,730 requests and stopped. Whatever that deployment was, it cost more than every other line item on this machine combined, and it is invisible in every recent window.
 
-This is the failure mode of a convenience sample, and it is worse than the one I was warning about in the first draft. Fifteen recent sessions showed me a 27-call anomaly. A four-month window showed me a 3,730-call anomaly that the recent sessions could not see, because it had already ended.
+This is the failure mode of a convenience sample, and it is worse than the one I was warning about in the first draft. Fifteen recent sessions showed me a 27-call anomaly. A four-month window showed me a 3,730-call anomaly that no recent session could see, because it had already ended.
 
-Neither number is the cost structure. The cost structure is that one decision in September was worth eleven times everything the reviewers have ever spent.
+Both numbers are small next to the structure underneath. One decision in September was worth eleven times everything the reviewers have ever spent.
 
 ## The shape of a session
 
-Session-level data explains why my chosen sample was so misleading. Across 282 sessions with usage records, the top five by token volume held 35.4% of all tokens:
+Session-level data explains why my chosen sample misled me. Across 282 sessions with usage records, the top five by token volume held 35.4% of all tokens:
 
 ```
     939M tok   2,493 reqs   $  8.41
@@ -89,11 +91,11 @@ median session: 0.7M tokens, 19 requests
 
 The largest session moved 939 million tokens for $8.41. The second moved 380 million for $116.72: a fifth of the volume, fourteen times the price, because it ran on a metered model while the first ran flat-rate.
 
-The median session is 19 requests and 0.7 million tokens. My fifteen-session sample came almost entirely from the tail, and the tail is where unusual traffic lives. Auditing by opening your recent windows means auditing your most atypical work.
+The median session is 19 requests and 0.7 million tokens. My fifteen-session sample came almost entirely from the tail, and the tail is where unusual traffic lives. Auditing your recent windows means auditing your most atypical work.
 
 ## The cliff analysis, which turned out to be right
 
-The part of the first draft that survived widening is the cliff, and it got clearer.
+The part of the first draft that survived widening is the cliff. It got clearer.
 
 ```
 111 reviewer calls, $27.34 total
@@ -104,9 +106,9 @@ The part of the first draft that survived widening is the cliff, and it got clea
 
 Twelve calls out of 111 were 70% of the reviewer spend. The mean of $0.246 describes none of them.
 
-This is a whole-request reclassification rather than a surcharge on the overflow, and it is common enough that an analysis of vendor pricing pages names it a *cliff* ([Digital Applied](https://www.digitalapplied.com/blog/long-context-pricing-thresholds-llm-cost-cliffs)). OpenAI reprices at 272K, xAI and Google at 200K, Anthropic has none up to 1M. Their worked example: on a 200K-threshold model, 201,000 tokens bills 2.02× what 199,000 bills. One percent more context, double the input cost. They put the payoff for staying under the line at 56 to 61 percent per request, and note that caching does not help, because cached input reprices with everything else.
+This is a whole-request reclassification rather than a surcharge on the overflow, and it is common enough that an analysis of vendor pricing pages calls it a *cliff* ([Digital Applied](https://www.digitalapplied.com/blog/long-context-pricing-thresholds-llm-cost-cliffs)). OpenAI reprices at 272K, xAI and Google at 200K, Anthropic has none up to 1M. Their worked example: on a 200K-threshold model, 201,000 tokens bills 2.02× what 199,000 bills. One percent more context, double the input cost. They put the payoff for staying under the line at 56 to 61 percent per request, and note that caching does not help, because cached input reprices with everything else.
 
-I had been thinking of the reviewer's context as "mostly cached, therefore cheap." It was mostly cached, at double.
+I had been treating the reviewer's context as "mostly cached, therefore cheap." It was mostly cached, at double.
 
 ## The percentiles that make the cliff unavoidable
 
@@ -125,13 +127,13 @@ Across 40,661 requests with usage records, context size is not a normal distribu
   over 256K:  14.9%
 ```
 
-Nearly fifteen percent of my requests sat above a 256K threshold. That is not an accident; it is the steady state of long agent sessions. Any model with a 256K or 272K cliff will bill roughly one in seven of my requests at double, indefinitely, and the p50 says nothing about it.
+Nearly fifteen percent of my requests sat above a 256K threshold. That is the steady state of long agent sessions. Any model with a 256K or 272K cliff will bill roughly one in seven of my requests at double, indefinitely, and the p50 says nothing about it.
 
-This is why average context size belongs nowhere in a cost model.
+Average context size belongs nowhere in a cost model.
 
 ## The cost nobody mentions: cache writes
 
-Here is where the audit stopped being about the reviewers at all. Splitting cost by token type, across every metered request on the machine:
+Here the audit stopped being about the reviewers. Splitting cost by token type across every metered request on the machine:
 
 ```
 model              input$   output$   cache-read$   cache-write$
@@ -143,9 +145,9 @@ model J              1.73      0.16          1.54          0.00
 model K              1.26      0.08          0.14          0.00
 ```
 
-Cache *reads* are the biggest line for the metered model, which I expected from the research. Cache *writes* are the second, at $167, which I did not expect at all.
+Cache *reads* are the biggest line for the metered model, which I expected from the research. Cache *writes* are second at $167, which I did not expect at all.
 
-A cache write is what you pay to create a cache entry. It is priced above ordinary input, because the provider stores your prefix for later reuse. On Anthropic it runs at 1.25× the input rate, and the pricing analysis above notes that this compounds with the long-context multiplier: on a model with a 272K cliff, a cache write above the line costs the long-context write rate on top of the doubled base.
+A cache write is what you pay to create a cache entry. It costs more than ordinary input, because the provider stores your prefix for later reuse. On Anthropic it runs at 1.25× the input rate, and the pricing analysis above notes that this compounds with the long-context multiplier: on a model with a 272K cliff, a cache write above the line pays the long-context write rate on top of the doubled base.
 
 Then I found where those writes came from:
 
@@ -157,9 +159,9 @@ top three sessions:      $42.26 (271 writes)
                          $35.55 (728 writes)
 ```
 
-Thirty-nine sessions out of 282 ever paid a cache write. Three of them paid $114 between them, 68% of the total. And every one of those 39 sessions ran on the same metered model, in September.
+Thirty-nine sessions out of 282 ever paid a cache write. Three of them paid $114 between them, 68% of the total. Every one of those 39 ran on the same metered model, in September.
 
-So the honest breakdown of my September is not "one expensive model." It is that model, and within that model, a cache-write pattern that cost $167 before generating any output worth mentioning. Output was $27. I had been reasoning about agent cost as a function of what the model writes. On this data, what the model *remembers* cost six times more.
+So the honest breakdown of my September is "one expensive model" plus a cache-write pattern inside it that cost $167 before generating any output worth mentioning. Output was $27. I had been reasoning about agent cost as a function of what the model writes. On this data, what the model *remembers* cost six times more.
 
 ![Stacked bar chart: $510.46 of billed requests split into a $420.39 September model, $36.18 of reviewers at 7%, and $53.89 of everything else. The $420.39 segment expands into cache reads at $226.01, cache writes at $167.06, and output at $27.30. Below, a context-size ribbon marks p50 91K, p90 344K, p95 503K, and a 256K threshold with 14.9% of requests above it.](/images/agent-cost-attribution/where-the-510-went.svg)
 
@@ -167,13 +169,13 @@ So the honest breakdown of my September is not "one expensive model." It is that
 
 ## Why cache writes dominate and why nobody sees them
 
-Prompt caching is sold as the fix for the input-token problem. The mechanism: keep a stable prefix, let the provider cache it, pay a tenth of the input rate on every subsequent read. That is real, and it is why cache reads show up as a small fraction of what they would have cost uncached.
+Prompt caching is sold as the fix for the input-token problem. The mechanism: keep a stable prefix, let the provider cache it, pay a tenth of the input rate on every later read. That part is real, and it is why cache reads show up as a small fraction of what they would have cost uncached.
 
-But the write is not free, and in agent sessions the prefix is not stable. Every time a session crosses a compaction boundary, starts a new branch, or resumes with a different prefix, the cache is recreated. Every tool result inserted in the middle of the conversation invalidates the cached prefix. In a 300-round session with 200 tool calls, you can plausibly pay dozens of cache writes.
+But the write is not free, and the prefix in an agent session is not stable. Every time a session crosses a compaction boundary, starts a new branch, or resumes with a different prefix, the cache gets recreated. Every tool result inserted in the middle of the conversation invalidates the cached prefix. In a 300-round session with 200 tool calls, you can plausibly pay dozens of cache writes.
 
-I never saw this because no dashboard shows a cache-write line. The usage records do, in a field I had been skipping because it is zero on flat-rate models and easy to assume is always zero.
+I never saw any of this because no dashboard shows a cache-write line. The usage records do, in a field I had been skipping because it is zero on flat-rate models and easy to assume is always zero.
 
-The research on this is consistent. The token-consumption study ([arXiv:2604.22750](https://arxiv.org/html/2604.22750v3)) notes that caching is essential for agent cost precisely because trajectories keep growing, and that even with caching, input dominates. What none of the papers I read quantify is the write side, which on my data is where the metered cost actually concentrated.
+The research is consistent on this. The token-consumption study ([arXiv:2604.22750](https://arxiv.org/html/2604.22750v3)) notes that caching is essential for agent cost precisely because trajectories keep growing, and that even with caching, input dominates. What none of the papers I read quantify is the write side, which on my data is where the metered cost actually pooled.
 
 ## The tool traffic behind the context
 
@@ -191,11 +193,11 @@ calls  tool        median   p90      total
  1453 todo          1.9K    3.5K      3.0MB
 ```
 
-62,438 tool results totaling 389 MB. Bash is 36,000 calls and 55% of the bytes with a median of 1.8 KB. That combination is the story of agent context bloat: not a few enormous outputs but tens of thousands of small ones, each becoming permanent context.
+62,438 tool results totaling 389 MB. Bash is 36,000 calls and 55% of the bytes with a median of 1.8 KB. That combination is the story of agent context bloat: tens of thousands of small outputs, each one becoming permanent context, rather than a few enormous ones.
 
 1,661 results exceeded 30 KB. Those are the threshold crossers. The other 60,777 still accumulate, and every one is re-sent on the next round and every round after. A 2 KB result from round 4 is re-transmitted 300 times in a 300-round session. The arithmetic is not intuitive and no dashboard will show it.
 
-This is also the hidden cost of every individual action: 62,438 results is 62,438 contributions to a prefix that either gets cached at a write premium or re-sent at full input rate.
+It is also the hidden cost of every individual action: 62,438 results are 62,438 contributions to a prefix that either gets cached at a write premium or re-sent at full input rate.
 
 ## Eighteen percent of reads were reads of something already read
 
@@ -209,7 +211,7 @@ wasted bytes:       7.2 MB
 
 7.2 MB is not a large fraction of the 389 MB total, because second reads tend to be smaller, and some duplicates are legitimate: a file genuinely changes and needs re-reading after an edit. But 18.5% is high enough that it is a behavioural problem, not an accident. The agent forgets what it read forty rounds ago, because forty rounds of tool output sit between then and now, and reading again is cheaper for it than searching its own history.
 
-That is the same mechanism as the paper's finding about expensive failed runs being dominated by repeated views and edits. The smoking gun in their data was redundancy concentrated in high-cost runs. Mine is redundancy distributed evenly, which is arguably worse: it means every session pays a tax rather than only the failing ones.
+Same mechanism as the paper's finding about expensive failed runs being dominated by repeated views and edits. The smoking gun in their data was redundancy concentrated in high-cost runs. Mine is redundancy distributed evenly, which is arguably worse: every session pays a tax, not only the failing ones.
 
 ## Seven percent of tool calls failed
 
@@ -229,7 +231,7 @@ grep     124
 
 A seven percent failure rate on bash is normal for agent work, since probing commands fail constantly and failing is how the agent learns the shape of a repository. But failures are not free. A failed command still returns output, that output becomes context, and the retry that follows becomes more context. Roughly one in fourteen tool calls costs twice: once to fail and once to succeed.
 
-I do not have a good model for what fraction of my 6.3 billion main-conversation tokens came from retried failures. It is not 7%, because a failed bash call is usually cheaper than a successful one. But it is not zero either, and it belongs in the list of mechanisms rather than the list of anomalies.
+I do not have a good model for what fraction of my 6.3 billion main-conversation tokens came from retried failures. It is not 7%, because a failed bash call is usually cheaper than a successful one. It is not zero either. It belongs on the list of mechanisms, not the list of anomalies.
 
 ## Thinking tokens are 41% of everything generated
 
@@ -253,7 +255,7 @@ model I                       150   0.05M   0.04M     69%
 model K                     2,974   1.65M   1.00M     60%
 ```
 
-Seventy-one percent of my main model's output is invisible reasoning. That is not a bug; on a flat-rate plan it costs nothing and on a metered plan it is the price of a model that thinks before it writes. But it means any cost model built on "output tokens are the model's answer" is off by a factor of two and a half.
+Seventy-one percent of my main model's output is invisible reasoning. That is not a bug. On a flat-rate plan it costs nothing, and on a metered plan it is the price of a model that thinks before it writes. But any cost model built on "output tokens are the model's answer" is off by a factor of two and a half.
 
 ## How long these sessions actually run
 
@@ -289,7 +291,7 @@ calls   purpose                 tokens
    60   compaction:advisor       3.8M
 ```
 
-Two dominate: predicting what I might type (84.5M) and summarising sessions I had gone idle in (40.7M). Together, four-fifths of all auxiliary traffic.
+Two dominate: predicting what I might type at 84.5M, and summarising sessions I had gone idle in at 40.7M. Together, four-fifths of all auxiliary traffic.
 
 Neither was load-bearing. I have never used a predicted completion. The recaps I noticed twice. Both were one config line from off, and neither appears in a per-model cost chart because both ran flat-rate.
 
@@ -344,7 +346,7 @@ I never measured spend per solved task. Every number here is spend per token or 
 
 I never measured the compaction trade properly. 723 compactions at 6.8 million auxiliary tokens is the visible cost. The invisible saving is however many tokens the subsequent rounds did not send. Without tagging rounds-remaining at fire time, I cannot say whether the mechanism paid for itself, only that it ran 723 times.
 
-I never split flat-rate from metered in the main conversation. My largest session moved 939 million tokens for $8.41 while the second moved 380 million for $116.72. That gap is a plan difference, and it means every aggregate "cost per million tokens" figure I could compute here would be an average across two incommensurable pricing schemes. I avoided publishing one for that reason.
+I never split flat-rate from metered in the main conversation. My largest session moved 939 million tokens for $8.41 while the second moved 380 million for $116.72. That gap is a plan difference, and it means every aggregate "cost per million tokens" figure I could compute here would be an average across two pricing schemes that do not compare. I avoided publishing one for that reason.
 
 The honest summary of the corpus is therefore: 6.3 billion main-conversation tokens, 156 million auxiliary, $510 total, of which $420 was one model in September and $167 was cache writes inside that model. Everything else is rounding.
 
@@ -366,9 +368,9 @@ The cliff finding survived because it is structural: 70% on both samples despite
 
 ## A short note on what the dashboard cannot show
 
-Per-model totals are the default view in every tool I have used, and the reason is not laziness: it is the only grouping that is stable across a session. A request's purpose is metadata the harness attaches, and different harnesses attach different things. My logs happen to record `purpose` for auxiliary calls and nothing for main-conversation calls, which is why the main conversation arrives as one indistinguishable blob and the reviewers arrive labelled.
+Per-model totals are the default view in every tool I have used, and the reason is not laziness: it is the only grouping that is stable across a session. A request's purpose is metadata attached by the layer that runs the agent, and each layer attaches different things. My logs happen to record `purpose` for auxiliary calls and nothing for main-conversation calls, which is why the main conversation arrives as one indistinguishable blob and the reviewers arrive labelled.
 
-That asymmetry is the root of my original error. The labelled traffic was visible, so I audited it. The unlabelled traffic was 99% of the volume and invisible, so I assumed it was free, and it mostly was, but the assumptions never got checked.
+That asymmetry is the root of my original error. The labelled traffic was visible, so I audited it. The unlabelled traffic was 99% of the volume and invisible, so I assumed it was free. It mostly was, but the assumption never got checked.
 
 If I were building the logging layer rather than consuming it, three fields would change how this analysis goes:
 
@@ -388,7 +390,7 @@ The 27-call sample was not fabricated. Every number in it was measured correctly
 
 The cliff ratio was the opposite case. Four calls out of 27 crossing a threshold is 15%. Twelve out of 111 is 11%. Those are different rates, and the 70% concentration matched by coincidence as much as by structure. What actually reproduced was the cost concentration, meaning the fraction of spend from the top few calls, not the fraction of calls crossing. I got lucky and I should say so.
 
-The distinction I now use: a ratio between two quantities measured in the same window is fairly robust to widening that window, because the window cancels. A share of a total requires the total to be right, and a sample total is almost never right when the underlying distribution is heavy-tailed.
+The distinction I now use: a ratio between two quantities measured in the same window survives widening that window, because the window cancels. A share of a total requires the total to be right, and a sample total is almost never right when the underlying distribution is heavy-tailed.
 
 That second rule would have saved me the whole correction, and it is cheap to apply: before computing any percentage, print the denominator and ask whether it came from the same process as the numerator.
 
@@ -400,13 +402,13 @@ My most expensive model by rate ran on a flat-rate plan and cost zero across tho
 
 This breaks the usual cost-optimization instinct at the first step. The instinct is: find the expensive model, replace it. The correct sequence is: find the metered traffic, then find the expensive model within it. On my data those are different questions with different answers, and the second one is much smaller.
 
-The corollary is that switching models to save money is often optimizing a share of a share. The reviewer swap I attempted would have moved $8.92 to $0.98, a 90% reduction on 1.7% of the bill, for a 0.8% total saving, at the cost of a 4.9× slowdown in a hot path. The arithmetic was never in its favour; the dashboard had simply made it look like the only lever.
+The corollary is that switching models to save money usually works on a share of a share. The reviewer swap I attempted would have moved $8.92 to $0.98, a 90% reduction on 1.7% of the bill, for a 0.8% total saving, at the cost of a 4.9× slowdown in a hot path. The arithmetic was never in its favour. The dashboard had simply made it look like the only lever.
 
 ## The uncomfortable part
 
 The single most useful finding in this whole exercise came from a table I only built because I was trying to write a long enough article. Cache writes were $167 against reviewers' $36, and I had never looked at that column because it is zero on the plan I use most.
 
-That is not a methodology success story. It is a story about how far a targeted question gets you versus an open one. I had a hypothesis (reviewers are expensive), I tested it, and I found it false. Had I stopped there, I would have written the corrected version of the first article: same narrow question, wider sample, better numbers. The cache-write line only appeared because the exercise forced me to enumerate token types I had no hypothesis about.
+That is a story about how far a targeted question gets you versus an open one, not a methodology success story. I had a hypothesis (reviewers are expensive), I tested it, and I found it false. Had I stopped there, I would have written the corrected version of the first article: same narrow question, wider sample, better numbers. The cache-write line only appeared because the exercise forced me to enumerate token types I had no hypothesis about.
 
 Exploratory analysis has a bad reputation among people who do careful work, because it invites p-hacking and narrative fitting. But the alternative, hypothesis-driven analysis, only finds answers to questions you already thought to ask. The $167 was not a question I had.
 

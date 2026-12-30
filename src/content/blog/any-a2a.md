@@ -6,19 +6,17 @@ tags: [a2a, coding-agents, omp, rust, tailscale, termux]
 draft: false
 ---
 
-# any-a2a: a local coding agent behind an A2A endpoint
+Muse can now make a call and talk in real time. Tailscale support keeps the machines on my tailnet one hop away. The one I want it to call runs OMP.
 
-Muse can now make a call and talk in real time. It supports Tailscale, which puts the machines on my tailnet one hop away. The one I want it to call runs OMP.
+Until now, every OMP task went through Hermes. Hermes held the session, forwarded the message, sent the reply back. That worked. But OMP handles the work on its own now, so a relay that only relays is a layer I no longer need. Its session handling was never quick.
 
-Until now, every OMP task went through Hermes: it held the session, forwarded the message, sent the reply back. That worked. But OMP handles the work on its own now. A relay that only relays is one layer I no longer need, and its session handling was never quick.
+What OMP lacks is an A2A endpoint. any-a2a is a single Rust binary that puts one in front of a local CLI agent or an HTTP service. Point it at omp, Claude Code, Codex, an n8n webhook, or another supported adapter, and any A2A client on the network can send tasks to that agent. The server itself spawns the agent, forwards the message, waits for the reply, and returns a normal A2A task. The agent is unchanged.
 
-What OMP lacks is an A2A endpoint. any-a2a is a single Rust binary that puts one in front of a local CLI agent or an HTTP service: point it at omp, Claude Code, Codex, an n8n webhook, or another supported adapter, and any A2A client on the network can send tasks to that agent. The server spawns the agent, forwards the message, waits for the reply, and returns a normal A2A task. The agent is unchanged.
-
-I checked the agent card, Host check, and token error against the v0.2.0 binary on Linux arm64. I have not tried the Termux steps on an Android device.
+I checked the agent card, the Host check, and the token error against the v0.2.0 binary on Linux arm64. I have not tried the Termux steps on an Android device.
 
 ## Install
 
-This is a bare binary from the release page. Pick the asset for your platform.
+What you download is a bare binary from the release page. Pick the asset for your platform.
 
 ```sh
 curl -fL -o any-a2a \
@@ -37,7 +35,7 @@ export A2A_AUTH_TOKEN="$(openssl rand -hex 24)"
 any-a2a omp --cwd ~/project --port 9000 --approval-mode yolo
 ```
 
-`--cwd` sets the directory omp works in. `--port` sets the listen port, and `--approval-mode` controls whether omp can edit files without asking. The default name combines the product and the folder name, so this server shows up as `omp (project)`.
+`--cwd` sets the directory omp works in, `--port` the listen port, and `--approval-mode` whether omp can edit files without asking. The default name combines the product and the folder name, so the server shows up as `omp (project)`.
 
 The agent card is at `/.well-known/agent-card.json`:
 
@@ -75,7 +73,7 @@ curl -s -X POST http://127.0.0.1:9000/ \
   --data @req.json
 ```
 
-The response is a task, with the text in both `status.message.parts` and `artifacts[].parts`. The ids below are shortened.
+The response is a task. The text appears in both `status.message.parts` and `artifacts[].parts`. The ids below are shortened.
 
 ```json
 {"jsonrpc":"2.0","id":"1","result":{"task":{
@@ -120,7 +118,7 @@ tailscale serve --bg 9000
 tailscale serve status
 ```
 
-Requests then arrive with the tailnet hostname in the Host header. On a loopback bind, any-a2a accepts only `localhost` and `127.0.0.1` unless the name is in `allowed_hosts`, so requests to the Tailscale name get a 403 until you add it. The list takes hostnames without a scheme or port.
+Requests then arrive with the tailnet hostname in the Host header. On a loopback bind, any-a2a accepts only `localhost` and `127.0.0.1` unless the name is in `allowed_hosts`, so a request to the Tailscale name gets a 403 until you add it. The list takes hostnames without a scheme or port.
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' \
@@ -154,7 +152,7 @@ On Windows, NSSM does the same job: it runs the executable as a service and keep
 
 ## Android with Termux
 
-The release also has an `android-aarch64` build. Install Tailscale on the phone and join the same tailnet, then download the binary in Termux:
+The release also has an `android-aarch64` build. Install Tailscale on the phone, join the same tailnet, then download the binary in Termux:
 
 ```sh
 pkg install -y curl termux-api
@@ -182,7 +180,7 @@ Other devices on the tailnet reach it at `http://100.x.y.z:9000/`. That traffic 
 
 Besides `approval_mode` (`always-ask`, `always-ask-cached`, `write`, `yolo`), the omp adapter accepts `model`, `session_dir`, `startup_timeout` (30 seconds by default), `cancel_grace_timeout` (10 seconds), `enforce_single_context`, `image_input`, and `image_mime_types`.
 
-I leave `always-ask` off on a headless host. Nobody is there to confirm the prompt, so the task waits until the timeout. `write` or `yolo` is what I use.
+On a headless host I leave `always-ask` off. Nobody is there to confirm the prompt, so the task sits until the timeout. What I use is `write` or `yolo`.
 
 `args` passes extra CLI flags to omp. Leave out `--no-tools` unless you mean it: it keeps only the built-in tools named in `--tools`, so with no list the agent loses bash, read, and glob and reports them as missing. It cannot fix that from inside the session.
 
@@ -191,8 +189,8 @@ Image input adds a requirement. Setting `image_input = true` requires `--no-exte
 ## Limits
 
 - any-a2a keeps its task records in server memory, not in the agent: a restart drops the task history. Finished tasks are capped at 1,000, and active tasks are never evicted.
-- Without `A2A_AUTH_TOKEN`, there is no authentication. That's fine on loopback and a bad idea anywhere else.
-- An agent with tool access runs with the permissions of the user who started the server. Keep the socket on loopback or the tailnet, and put the token in an environment file instead of the command line. On a Windows box where the server ran as a service, my agent ran `nssm stop` on its own service during a test and the task died mid-turn.
+- No `A2A_AUTH_TOKEN` means no authentication. On loopback that's fine; anywhere else it's a bad idea.
+- An agent with tool access runs as the user who started the server. Keep the socket on loopback or the tailnet, and put the token in an environment file rather than the command line. On a Windows box where the server ran as a service, my agent ran `nssm stop` on its own service during a test and the task died mid-turn.
 - omp keeps its working conversation in `session_dir`, and long-term memory lives in its memory backend (Hindsight in my setup), so clearing the session does not wipe that memory. A session with unfinished todo items keeps scheduling itself continuations, so the next `SendMessage` can fail with `omp rejected the prompt: Agent is already processing`. Stop the server, clear `session_dir`, and start it again when you want a fresh working session.
 
 Source: https://github.com/fesqin/any-a2a.

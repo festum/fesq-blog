@@ -8,15 +8,15 @@ draft: false
 
 ## What happens after a reboot
 
-Android 17 made reboot recovery a platform problem for rootless wireless ADB.
+Android 17 made reboot recovery a platform problem for rootless wireless ADB, and that is the axis that decides whether any of these seven forks is an upgrade.
 
 Four of the seven Shizuku forks document a start path after a reboot. Only Nightzuku's notes explain how its own boot job behaves once Android 17 redacts the wireless-debugging settings.
 
-Three changes in Android 17 (SDK 37) close the doors that rootless wireless ADB used to walk through. In the shipped `framework.jar`, both `Settings.Global.ADB_ENABLED` and `Settings.Global.ADB_WIFI_ENABLED` carry `@Readable(redactedValue = "0")`, so every third-party read returns 0 even while wireless debugging is running. Writing `adb_enabled`, `adb_wifi_enabled`, or `adb_allowed_connection_time` now requires `android.permission.MANAGE_DEBUGGING`, a `signature|privileged` permission that `pm grant` cannot hand out. An app targeting API 37 also needs the new `ACCESS_LOCAL_NETWORK` runtime permission before it can discover anything over mDNS or reach a local port ([Android local network permission](https://developer.android.com/privacy-and-security/local-network-permission)).
+Three changes in Android 17 (SDK 37) closed the doors that rootless wireless ADB used to walk through. In the shipped `framework.jar`, both `Settings.Global.ADB_ENABLED` and `Settings.Global.ADB_WIFI_ENABLED` carry `@Readable(redactedValue = "0")`, so every third-party read returns 0 even while wireless debugging is running. Writing `adb_enabled`, `adb_wifi_enabled`, or `adb_allowed_connection_time` now requires `android.permission.MANAGE_DEBUGGING`, a `signature|privileged` permission that `pm grant` can't hand out. An app targeting API 37 also needs the new `ACCESS_LOCAL_NETWORK` runtime permission before it can discover anything over mDNS or reach a local port ([Android local network permission](https://developer.android.com/privacy-and-security/local-network-permission)).
 
-A boot job that reads `adb_wifi_enabled` to decide whether to start is therefore reading a redacted zero, concluding that nothing is up, and trying to switch the system on through a permission it cannot hold.
+A boot job that reads `adb_wifi_enabled` to decide whether to start gets a redacted zero, concludes that nothing is up, and tries to switch the system on through a permission it can't hold.
 
-[Nightzuku's compatibility notes](https://github.com/kerneldroid/Nightzuku/blob/main/docs/android-17-compatibility.md) state what that leaves. On API 37+, `AdbSettings.prepareWirelessAdbForBoot()` returns `REDACTION_DEFER_TO_MDNS`, and the boot job skips `Settings.Global` completely, going straight to mDNS discovery. The pairing reader that grabs the pairing code out of the system dialog, an accessibility service, runs only inside an explicit two-minute arm window, ignores any window that is not Settings, and disables itself once it has the code or the timer expires.
+[Nightzuku's compatibility notes](https://github.com/kerneldroid/Nightzuku/blob/main/docs/android-17-compatibility.md) state what that leaves. On API 37+, `AdbSettings.prepareWirelessAdbForBoot()` returns `REDACTION_DEFER_TO_MDNS`, and the boot job skips `Settings.Global` completely, going straight to mDNS discovery. The pairing reader that grabs the pairing code out of the system dialog is an accessibility service. It runs only inside an explicit two-minute arm window, ignores any window that is not Settings, and disables itself once it has the code or the timer expires.
 
 The evidence for everything below is repository code, README files, and release metadata; no device was tested.
 
@@ -34,17 +34,17 @@ The evidence for everything below is repository code, README files, and release 
 
 ## The cost of forking
 
-Signing keys diverge first. Shizuku-Next cannot be installed over the fork it continues, and the uninstall takes the app's stored access list with it.
+Signing keys diverge first. Shizuku-Next can't be installed over the fork it continues, and the uninstall takes the app's stored access list with it.
 
-Permission namespaces diverge next. Shizako and Shevery register their own package and permission names so they can live beside other implementations, which means legacy apps that look only for `moe.shizuku.privileged.api` need a compatibility stub, and that stub cannot always be enabled while another Shizuku implementation holds the same name. Shevery's own note and ShizukuPlus's Drop-In warning say exactly this.
+Permission namespaces diverge next. Shizako and Shevery register their own package and permission names so they can live beside other implementations. That means legacy apps that look only for `moe.shizuku.privileged.api` need a compatibility stub, and the stub can't always be enabled while another Shizuku implementation holds the same name. Shevery's own note and ShizukuPlus's Drop-In warning say exactly this.
 
 Accessibility is powerful and fragile. A pairing helper that reads system dialogs is an accessibility service, and the same service that reads one dialog can keep reading every dialog on screen. Nightzuku disarms its helper as soon as it has what it came for.
 
-Upstream lag is real. ShizukuPlus and Shizuku-Next are both built on thedjchi's fork, and Shizuku-Next's setup guide still sends readers to that fork's wiki for pairing.
+Upstream lag is real. ShizukuPlus and Shizuku-Next both build on thedjchi's fork, and Shizuku-Next's setup guide still sends readers to that fork's wiki for pairing.
 
-Security claims are uneven. Some forks document their controls with the mechanism attached, while others inherit upstream behavior and add features on top.
+Security claims are uneven. Some forks document their controls with the mechanism attached; others inherit upstream behavior and add features on top.
 
-Meanwhile the feature list keeps growing on the projects that answer the reboot question least. A German department store food counter works the same way: you can eat your way down the whole aisle and still go home with nothing to cook.
+But the feature list keeps growing on the projects that answer the reboot question least. A German department store food counter works the same way: you can eat your way down the whole aisle and still go home with nothing to cook.
 
 ## Pick by constraint
 
