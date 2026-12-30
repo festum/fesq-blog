@@ -190,7 +190,7 @@ Image input adds a requirement. Setting `image_input = true` requires `--no-exte
 
 ## Limits
 
-- Tasks live in memory. A restart drops them; finished tasks are capped at 1,000, and active tasks are never evicted.
+- any-a2a keeps its task records in server memory, not in the agent: a restart drops the task history. Finished tasks are capped at 1,000, and active tasks are never evicted.
 - Without `A2A_AUTH_TOKEN`, there is no authentication. That's fine on loopback and a bad idea anywhere else.
 - An agent with tool access runs with the permissions of the user who started the server. Keep the socket on loopback or the tailnet, and put the token in an environment file instead of the command line. On a Windows box where the server ran as a service, my agent ran `nssm stop` on its own service during a test and the task died mid-turn.
 - omp keeps its working conversation in `session_dir`, and long-term memory lives in its memory backend (Hindsight in my setup), so clearing the session does not wipe that memory. A session with unfinished todo items keeps scheduling itself continuations, so the next `SendMessage` can fail with `omp rejected the prompt: Agent is already processing`. Stop the server, clear `session_dir`, and start it again when you want a fresh working session.
