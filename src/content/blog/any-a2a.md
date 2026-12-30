@@ -12,7 +12,7 @@ Until now, every OMP task went through Hermes. Hermes held the session, forwarde
 
 What OMP lacks is an A2A endpoint. any-a2a is a single Rust binary that puts one in front of a local CLI agent or an HTTP service. Point it at omp, Claude Code, Codex, an n8n webhook, or another supported adapter, and any A2A client on the network can send tasks to that agent. The server itself spawns the agent, forwards the message, waits for the reply, and returns a normal A2A task. The agent is unchanged.
 
-I checked the agent card, the Host check, and the token error against the v0.2.0 binary on Linux arm64. I have not tried the Termux steps on an Android device.
+I checked the agent card, the Host check, and the token error against the v0.2.0 binary on Linux arm64. I have run the stack on Android, but not from Termux: an old OnePlus 6 on Android 17 (DerpFest), Alpine in a KernelSU chroot, with omp, any-a2a, and Tailscale installed and wired together. The Termux commands below are untested as written.
 
 ## Install
 
