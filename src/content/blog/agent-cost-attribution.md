@@ -253,7 +253,7 @@ model I                       150   0.05M   0.04M     69%
 model K                     2,974   1.65M   1.00M     60%
 ```
 
-Seventy-one percent of my main model's output is invisible reasoning. That is not a bug. On a flat-rate plan it costs nothing, and on a metered plan it is the price of a model that thinks before it writes. But any cost model built on "output tokens are the model's answer" is off by a factor of two and a half.
+Seventy-one percent of my main model's output is invisible reasoning. That is not a bug. On a flat-rate plan it costs nothing, and on a metered plan it is the price of a model that thinks before it writes. But any cost model built on "output tokens are the model's answer" leaves out 41% of the generated tokens.
 
 ## How long these sessions actually run
 
@@ -270,7 +270,7 @@ max rounds:            2,775
 
 The median session runs 59 assistant rounds. The p90 runs 580. A session at p90 has a context that has been re-sent 580 times, and every one of those returns re-included in the next prompt.
 
-This is the arithmetic nobody writes down: 580 rounds times an average context of, say, 200K tokens is 116 million tokens of input for one session. At a dollar per million input that is $116. That is the actual cost driver, and it explains the $116.72 session in the table above more directly than any model choice does.
+This is the arithmetic nobody writes down: 580 rounds times an average context of, say, 200K tokens is 116 million tokens of input for one session. At a dollar per million input that is $116. The $116.72 session in the table above sits at that order of magnitude; repetition, not one model choice, is what made it expensive.
 
 The p90 span of 7,383 minutes is over five days, which tells you that "session" here does not mean "sitting." These are long-running workspaces resumed across days, accumulating context the entire time. Every resume re-establishes a prefix, and on a metered model, several of those resumes pay a cache write.
 
@@ -291,9 +291,9 @@ calls   purpose                 tokens
 
 Two dominate: predicting what I might type at 84.5M, and summarising sessions I had gone idle in at 40.7M. Together, four-fifths of all auxiliary traffic.
 
-Neither was load-bearing. I have never used a predicted completion. The recaps I noticed twice. Both were one config line away from off, and neither appears in a per-model cost chart because both ran flat-rate.
+Neither was load-bearing. I have never used a predicted completion. I noticed the recaps twice. Both were one config line away from off, and neither appears in a per-model cost chart because both ran flat-rate.
 
-Across the whole corpus the main conversation moved 6.3 billion tokens. The reviewers, which the first draft identified as the problem, accounted for 0.6% of that. Cache writes, for comparison, were $167.
+Across the whole corpus the main conversation moved 6.3 billion tokens. The reviewers, which the first draft identified as the problem, were 7% of the bill. Cache writes, for comparison, were $167.
 
 ## Compaction: the cost that pays for itself or does not
 
@@ -362,13 +362,13 @@ The honest summary of the corpus is therefore: 6.3 billion main-conversation tok
 | tool results | not measured | 62,438 results, 389 MB |
 | reasoning share of output | not measured | 41% |
 
-The cliff finding survived because it is structural: 70% on both samples despite a tenfold size difference. The share-of-total finding collapsed because it depended on a denominator I had never measured.
+What survived was the cost concentration: 70% of reviewer spend on both samples despite a tenfold size difference. The share-of-total finding collapsed because it depended on a denominator I had never measured.
 
 ## A short note on what the dashboard cannot show
 
 Per-model totals are the default view in every tool I have used, and the reason is not laziness: it is the only grouping that is stable across a session. A request's purpose is metadata attached by the layer that runs the agent, and each layer attaches different things. My logs happen to record `purpose` for auxiliary calls and nothing for main-conversation calls, which is why the main conversation arrives as one indistinguishable blob and the reviewers arrive labelled.
 
-That asymmetry is the root of my original error. The labelled traffic was visible, so I audited it. The unlabelled traffic was 99% of the volume and invisible, so I assumed it was free. It mostly was, but the assumption never got checked.
+That asymmetry is the root of my original error. The labelled traffic was visible, so I audited it. The unlabelled traffic was most of the volume and invisible, so I assumed it was free. It mostly was, but the assumption never got checked.
 
 If I were building the logging layer rather than consuming it, three fields would change how this analysis goes:
 
@@ -386,7 +386,7 @@ It is worth being explicit about what the first draft got right for the wrong re
 
 The 27-call sample was not fabricated. Every number in it was measured correctly. What made it wrong was that I computed a share of total without measuring the total. $8.92 out of $11 was arithmetically true and structurally meaningless, because the $11 was a fifteen-session window and the machine had ten thousand requests in it.
 
-The cliff ratio was the opposite case. Four calls out of 27 crossing a threshold is 15%. Twelve out of 111 is 11%. Those are different rates, and the 70% concentration matched by coincidence as much as by structure. What actually reproduced was the cost concentration, meaning the fraction of spend from the top few calls, not the fraction of calls crossing. I got lucky and I should say so.
+The cliff numbers were less straightforward. Four of 27 reviewer calls crossed the threshold, 15%; twelve of 111 did, 11%. The crossing rate changed, while the 70% spend concentration matched. What reproduced was the cost concentration, the fraction of spend from the top calls, not the fraction of calls crossing. I got lucky and I should say so.
 
 The distinction I now use: a ratio between two quantities measured in the same window survives widening that window, because the window cancels. A share of a total requires the total to be right, and a sample total is almost never right when the underlying distribution is heavy-tailed.
 
@@ -400,7 +400,7 @@ My most expensive model by rate ran on a flat-rate plan and cost zero across tho
 
 This breaks the usual cost-optimization instinct at the first step. The instinct is: find the expensive model, replace it. The correct sequence is: find the metered traffic, then find the expensive model within it. On my data those are different questions with different answers, and the second one is much smaller.
 
-The corollary is that switching models to save money usually works on a share of a share. The reviewer swap I attempted would have moved $8.92 to $0.98, a 90% reduction on 1.7% of the bill, for a 0.8% total saving, at the cost of a 4.9× slowdown in a hot path. The arithmetic was never in its favour. The dashboard had simply made it look like the only lever.
+The corollary is that switching models to save money usually works on a share of a share. The reviewer swap I attempted would have moved $8.92 to $0.98, a 90% reduction on 1.7% of the bill, for a 1.6% total saving, at the cost of a 4.9× slowdown in a hot path. The arithmetic was never in its favour. The dashboard had simply made it look like the only lever.
 
 ## The uncomfortable part
 

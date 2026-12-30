@@ -18,9 +18,9 @@ A boot job that reads `adb_wifi_enabled` to decide whether to start gets a redac
 
 [Nightzuku's compatibility notes](https://github.com/kerneldroid/Nightzuku/blob/main/docs/android-17-compatibility.md) state what that leaves. On API 37+, `AdbSettings.prepareWirelessAdbForBoot()` returns `REDACTION_DEFER_TO_MDNS`, and the boot job skips `Settings.Global` completely, going straight to mDNS discovery. The pairing reader that grabs the pairing code out of the system dialog is an accessibility service. It runs only inside an explicit two-minute arm window, ignores any window that is not Settings, and disables itself once it has the code or the timer expires.
 
-I read repository code, READMEs, and release metadata for this; I did not test the forks on a device.
+This comparison comes from repository code, READMEs, and release metadata; I did not run the forks on a device.
 
-![Scatter plot of seven Shizuku forks. The horizontal axis runs from one-time setup to constant maintenance, the vertical axis from a narrow API surface to a broad one. Shizuku-Next sits at low maintenance and high breadth, ShizukuPlus at the top for breadth with mid setup effort, Nightzuku at high breadth and very low maintenance, Shevery and Shizako mid-breadth with mid setup effort, Stellar mid-setup and narrow, Porter low on both axes and high on maintenance. A filled marker means the README documents an automatic start after a reboot; a hollow marker means it documents none.](/images/shizuku-fork-zoo/axes.svg)
+![Scatter plot of seven Shizuku forks. The horizontal axis runs from one-time setup to constant maintenance, the vertical axis from a narrow API surface to a broad one. Shizuku-Next sits at low maintenance and high breadth, ShizukuPlus at the top for breadth with mid setup effort, Nightzuku at high breadth and very low maintenance, Shevery and Shizako mid-breadth with mid setup effort, Stellar mid-setup and narrow, Porter narrow with high maintenance. A filled marker means the README documents an automatic start after a reboot; a hollow marker means it documents none.](/images/shizuku-fork-zoo/axes.svg)
 
 ## What each fork actually answers
 
@@ -47,8 +47,6 @@ Permission namespaces diverge next. Shizako and Shevery register their own packa
 Accessibility is powerful and fragile. A pairing helper that reads system dialogs is an accessibility service, and the same service that reads one dialog can keep reading every dialog on screen. Nightzuku disarms its helper as soon as it has what it came for.
 
 Upstream lag is real. ShizukuPlus and Shizuku-Next both build on thedjchi's fork, and Shizuku-Next's setup guide still sends readers to that fork's wiki for pairing.
-
-Security claims are uneven. Some forks document their controls with the mechanism attached; others inherit upstream behavior and add features on top.
 
 But the feature list keeps growing on the projects that answer the reboot question least. That makes the extra settings a poor tiebreaker.
 

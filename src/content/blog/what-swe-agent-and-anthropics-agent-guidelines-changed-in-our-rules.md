@@ -42,7 +42,7 @@ We took those patterns for the separation rather than the parallelism. [Hermes](
 
 Self-correction research says loops need edges. Self-Refine has a model critique and revise its own output until iteration stops paying ([paper](https://arxiv.org/abs/2303.17651)). Reflexion stores verbal reflections in an episodic memory and leaves the weights alone ([paper](https://arxiv.org/abs/2303.11366)). Both gain from iteration, and both can iterate forever. Our verify round is Anthropic's evaluator-optimizer pattern with a ceiling attached: a fresh pass reads the diff against the acceptance criteria and ends on one line, CLEAN or ISSUES. Two unsuccessful fixes for one failure force a backtrack and a different approach, and plan critique stops when material findings are resolved instead of after a quota of clean rounds.
 
-Continuity comes from the same place GSD's state records come from: a STATE.md per task that keeps decisions, blockers, and verification results in files that outlive any single conversation ([repo](https://github.com/chudeemeke/get-stuff-done)). Every agent and session reads and writes that one file, so resuming means reading state, not rebuilding it. Questions and one-off lookups never create state. The file exists only for work that spans turns.
+Continuity borrows GSD's state-record pattern: a STATE.md per task that keeps decisions, blockers, and verification results in files that outlive any single conversation ([repo](https://github.com/chudeemeke/get-stuff-done)). Every agent and session reads and writes that one file, so resuming means reading state, not rebuilding it. Questions and one-off lookups never create state. The file exists only for work that spans turns.
 
 ![Diagram: two panels connected by an arrow loop. The controller panel lists scope, gates, shared state, and evidence acceptance; the executor panel lists plan, implement, verify, report; four gate markers sit on the return path.](/images/what-swe-agent-and-anthropics-agent-guidelines-changed-in-our-rules/controller-executor-loop.svg)
 
@@ -50,7 +50,7 @@ Continuity comes from the same place GSD's state records come from: a STATE.md p
 
 ## What the rules bought us
 
-Each of the six failure classes in the repository's README has a rule behind it: check-pass claims without evidence, re-diagnosis loops, repetition under stress, behavior reversed on a ticket's say-so, rule bloat, and drift between plan and code. Every one of them happened first. But the rule exists because the failure did, and the rules file gets revised on a fixed cadence, so each version replaces the last.
+Each of the six failure classes in the repository's README has a rule behind it: check-pass claims without evidence, re-diagnosis loops, repetition under stress, behavior reversed on a ticket's say-so, rule bloat, and drift between plan and code. Every one of them happened first. The rule exists because the failure did, and the rules file gets revised as versions accumulate, so each version replaces the last.
 
 The rules file is always on, so every line pays rent in each session's context. That is the other reason it stays at 162. What survived the cuts: long procedures belong in skills, session memory is not state, wording decays while structure holds, and one concept keeps one name. Rules and the skills they dispatch to live in the same repository, so a rule and its workflow ship in one commit.
 

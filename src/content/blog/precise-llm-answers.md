@@ -59,7 +59,7 @@ Bounds are inclusive, a naive datetime means UTC, and a reversed window returns 
 
 Retrieval is half of it. The other half is what gets written down. Ask precise questions of sloppy facts and the answers come back sloppy.
 
-Retain turns a session into facts. The text chunks at roughly 3,000 characters, and each chunk gets one LLM extraction call, which is where nearly all of the write cost lives. Writing is a three-phase pipeline. Entity resolution runs first, the fuzzy matching that knows "Alice" and "Alice Chen" are one person, and it needs its own database connection so it can do vector lookups. Then one transaction writes the facts and their links, and display data is attached best-effort afterward. Temporal links cap at twenty per fact, so a frequently discussed entity cannot drown its own timeline. Re-ingesting unchanged text skips the LLM entirely.
+Retain turns a session into facts. Text is chunked at roughly 3,000 characters, and each chunk gets one LLM extraction call, which is where nearly all of the write cost lives. Writing is a three-phase pipeline. Entity resolution runs first, the fuzzy matching that knows "Alice" and "Alice Chen" are one person, and it needs its own database connection so it can do vector lookups. Then one transaction writes the facts and their links, and display data is attached best-effort afterward. Temporal links cap at twenty per fact, so a frequently discussed entity cannot drown its own timeline. Re-ingesting unchanged text skips the LLM entirely.
 
 Consolidation runs after retain, in rounds. A round takes up to a hundred unconsolidated memories. A bank over that limit yields its worker slot and re-queues, so one busy agent cannot starve the others. Every memory in the round gets a cheap database-only recall to find its related observations, then the batch goes to the LLM in sub-batches, one call each, and the output is a set of create, update, and delete instructions on observations. A failed sub-batch is bisected and retried rather than dropped, and every batch checkpoints.
 
@@ -98,13 +98,13 @@ Our own gateway logs give a measured two-day window of 2,177 model calls. Consol
 
 Reads are three orders of magnitude cheaper than writes, and that ratio is the design. Writing is expensive because writing is where accuracy is bought. Our tuning leans into it. Consolidation runs a cheap flash-class model, in small sub-batches, with a single parallel worker, because it runs forever in the background where latency does not matter.
 
-The same numbers through the hosted service would be a line item. Hindsight Cloud lists retain at $10 per million tokens, recall at $0.75, and storage at $0.25 per million tokens per month once memories pass thirty days. Self-hosted, the license is zero and the bill is the tokens, which cross a gateway we own onto models we chose. The database is 921MB today.
+The same numbers through the hosted service would be a line item. Hindsight Cloud lists retain at $10 per million tokens, recall at $0.75, and storage at $0.25 per million tokens per month once memories pass thirty days. Self-hosted, the license is zero and the bill is the tokens, which cross a gateway we own onto models we chose. The database is 921MB.
 
 Everyone else is betting on something different. Mem0 bets on extracted facts plus vectors, clean and simple. Zep bets on a temporal knowledge graph, hosted-first, and Letta hands the model its own memory files to manage. LangMem is a store for LangGraph. Cognee is a graph-and-vector ETL pipeline. Hindsight's bet is the layered write path you just read, evidence chains all the way up, and a read path that never calls an LLM. Its benchmark page is vendor-run and worth that discount, and it currently shows 94.6% on LongMemEval S and 92% on LoComo 10. The third-party comparison at [aiagentmemory.org](https://aiagentmemory.org/articles/llm-memory-comparison/) is a fairer place to shop.
 
 ## The frame around the memory
 
-What makes a memory system answer precisely at 3 a.m. with nobody in the loop is the frame around it. The memory itself is one component.
+What makes a memory system answer precisely with nobody in the loop is the frame around it. The memory itself is one component.
 
 In front sits [Bifrost](https://github.com/maximhq/bifrost), an open-source AI gateway, with two jobs. It issues a virtual key per consumer, one per agent, so revoking a runaway agent is a config change and usage is attributable per key. It also runs a priority chain of routing rules: an embedding fallback at priority 1000, the memory-write route at 999, normal traffic at 256 and 255. Each rule fans out to weighted targets, and the weights are the economics made explicit. Normal traffic splits 40/40/10/10 across providers. Memory writes send 30% to a flash-class model and 70% to a free tier a small in-house proxy serves, so the paid providers keep their quota.
 

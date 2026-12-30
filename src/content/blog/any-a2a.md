@@ -6,7 +6,7 @@ tags: [a2a, coding-agents, omp, rust, tailscale, termux]
 draft: false
 ---
 
-Muse can make a call and talk in real time now. What I wanted next was for it to call the machine running omp. The two boxes were already one hop apart on Tailscale. The path I had went through Hermes instead.
+Our voice assistant, Muse, can place a call and talk in real time now. What I wanted next was for it to call the machine running omp. The two boxes were already one hop apart on Tailscale. The path I had went through Hermes instead.
 
 Every OMP task went through Hermes first. Hermes held the session, forwarded the message, and sent the reply back. It worked for a long time. Then OMP started handling the work on its own, and a relay that only relays became one layer I no longer needed. Hermes's session handling was never quick either.
 
@@ -126,7 +126,7 @@ curl -s -o /dev/null -w '%{http_code}\n' \
   http://127.0.0.1:9000/.well-known/agent-card.json  # 403 without allowed_hosts
 ```
 
-One more detail cost me a few minutes on the first try: the `url` in the agent card comes from `host` and `port`, not from the request's Host header. With the default bind it stays `http://localhost:9000/`, so clients have to be pointed at the Tailscale URL themselves.
+One detail to know before pointing a client at it: the `url` in the agent card comes from `host` and `port`, not from the request's Host header. With the default bind it stays `http://localhost:9000/`, so clients have to be pointed at the Tailscale URL themselves.
 
 `tailscale serve` keeps this inside the tailnet. `tailscale funnel` publishes it to the internet, and then the token is the only check before a stranger can run the agent with your permissions.
 
