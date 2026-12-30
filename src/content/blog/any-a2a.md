@@ -6,7 +6,7 @@ tags: [a2a, coding-agents, omp, rust, tailscale, termux]
 draft: false
 ---
 
-Our voice assistant, Muse, can place a call and talk in real time now. What I wanted next was for it to call the machine running omp. The two boxes were already one hop apart on Tailscale. The path I had went through Hermes instead.
+The voice assistant I use, Muse, can place a call and talk in real time now. What I wanted next was for it to call the machine running omp. Both machines were already on the same tailnet. The path I had went through Hermes instead.
 
 Every OMP task went through Hermes first. Hermes held the session, forwarded the message, and sent the reply back. It worked for a long time. Then OMP started handling the work on its own, and a relay that only relays became one layer I no longer needed. Hermes's session handling was never quick either.
 
@@ -26,7 +26,7 @@ any-a2a --version
 
 ## Start it in front of omp
 
-The server and the omp session behind it start from one command.
+The server and the omp session start from one command.
 
 ```sh
 export A2A_AUTH_TOKEN="$(openssl rand -hex 24)"
@@ -88,7 +88,7 @@ A missing or wrong token returns HTTP 401 with `{"jsonrpc":"2.0","id":"1","error
 
 ## Move the flags into a config file
 
-When typing the flags gets old, the same settings live in TOML:
+The same settings live in TOML:
 
 ```toml
 [server]
@@ -126,7 +126,7 @@ curl -s -o /dev/null -w '%{http_code}\n' \
   http://127.0.0.1:9000/.well-known/agent-card.json  # 403 without allowed_hosts
 ```
 
-One detail to know before pointing a client at it: the `url` in the agent card comes from `host` and `port`, not from the request's Host header. With the default bind it stays `http://localhost:9000/`, so clients have to be pointed at the Tailscale URL themselves.
+The `url` in the agent card comes from `host` and `port`, not from the request's Host header. With the default bind it stays `http://localhost:9000/`, so clients have to be pointed at the Tailscale URL themselves.
 
 `tailscale serve` keeps this inside the tailnet. `tailscale funnel` publishes it to the internet, and then the token is the only check before a stranger can run the agent with your permissions.
 
@@ -186,7 +186,7 @@ On a headless host I leave `always-ask` off. Nobody is there to confirm the prom
 
 `args` passes extra CLI flags to omp. Leave out `--no-tools` unless you mean it: it keeps only the built-in tools named in `--tools`, so with no list the agent loses bash, read, and glob and reports them as missing. It cannot fix that from inside the session.
 
-Image input has requirements of its own: `image_input = true` needs `--no-extensions` in `args`, and omp rejects `-e`, `--extension`, `--trusted-extension`, `--hook`, and `--plugin-dir` in that setup.
+`image_input = true` needs `--no-extensions` in `args`; omp rejects `-e`, `--extension`, `--trusted-extension`, `--hook`, and `--plugin-dir` in that setup.
 
 ## What it doesn't do
 
@@ -194,7 +194,7 @@ any-a2a keeps its task records in server memory, not in the agent, so a restart 
 
 No `A2A_AUTH_TOKEN` means no authentication. On loopback that's fine; anywhere else it's a bad idea.
 
-An agent with tool access runs as the user who started the server. Keep the socket on loopback or the tailnet, and put the token in an environment file rather than the command line. On a Windows box where the server ran as a service, my agent ran `nssm stop` on its own service during a test, and the task died mid-turn.
+An agent with tool access runs as the user who started the server. Keep the socket on loopback or the tailnet, and put the token in an environment file rather than the command line. On Windows, my agent ran `nssm stop` on the service hosting it and killed its own task mid-turn.
 
 omp keeps its working conversation in `session_dir`, and long-term memory lives in its memory backend (Hindsight in my setup), so clearing the session does not wipe that memory. A session with unfinished todo items keeps scheduling itself continuations, which means the next `SendMessage` can fail with `omp rejected the prompt: Agent is already processing`. When that happens I stop the server, clear `session_dir`, and start it again.
 
