@@ -12,8 +12,6 @@ Every OMP task went through Hermes first. Hermes held the session, forwarded the
 
 What OMP lacks is an A2A endpoint. any-a2a is a single Rust binary that puts one in front of a local CLI agent or an HTTP service. Point it at omp, Claude Code, Codex, an n8n webhook, or another supported adapter, and any A2A client on the network can send tasks to that agent. The server spawns the agent, forwards the message, waits for the reply, and returns a normal A2A task. The agent itself is unchanged.
 
-I checked the agent card, the Host check, and the token error against the v0.2.0 binary on Linux arm64. I have also run it on Android, though not from Termux: an old OnePlus 6 on Android 17 (DerpFest), Alpine in a KernelSU chroot, with omp, any-a2a, and Tailscale installed and wired together. The Termux commands below are the one path I haven't run as written.
-
 ## Get the binary onto your PATH
 
 What you download is a bare binary from the release page, so pick the asset for your platform and put it somewhere your shell can find it.
@@ -155,6 +153,8 @@ WantedBy=multi-user.target
 On Windows, NSSM does the same job: it runs the executable as a service and keeps `A2A_AUTH_TOKEN` in the service environment.
 
 ## On Android: Termux, and the path I ran instead
+
+I have run the stack on Android, though not from Termux: an old OnePlus 6 on Android 17 (DerpFest), Alpine in a KernelSU chroot, with omp, any-a2a, and Tailscale installed and wired together. The Termux commands below are the one path I haven't run as written.
 
 The release also has an `android-aarch64` build. Install Tailscale on the phone, join the same tailnet, then download the binary in Termux:
 
